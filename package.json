@@ -1,0 +1,37 @@
+{
+  "name": "spicehaven",
+  "version": "2.2.0",
+  "description": "SpiceHaven: online ordering website, staff dashboard with roles, and Docker deployment for a UK takeaway (Northampton)",
+  "main": "server/server.js",
+  "private": true,
+  "license": "UNLICENSED",
+  "author": "Hafiz Awais Nadeem <awaisnad2@gmail.com>",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js",
+    "test": "node --test tests/unit.test.js tests/api.test.js tests/security.test.js tests/roles.test.js",
+    "test:e2e": "node tests/e2e.js",
+    "test:all": "npm test && npm run test:e2e",
+    "docker:up": "docker compose up -d --build",
+    "docker:down": "docker compose down",
+    "docker:logs": "docker compose logs -f spicehaven"
+  },
+  "dependencies": {
+    "compression": "^1.8.2",
+    "express": "^4.21.2"
+  },
+  "optionalDependencies": {
+    "nodemailer": "^6.9.16"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "playwright": "^1.66.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/RajaAwais59/SpiceHaven.git"
+  }
+}

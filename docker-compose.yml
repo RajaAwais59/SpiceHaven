@@ -1,0 +1,36 @@
+# SpiceHaven — run with:  docker compose up -d --build
+# Website: http://localhost:3000   Staff: http://localhost:3000/admin.html
+name: spicehaven
+services:
+  spicehaven:
+    build: .
+    image: spicehaven:latest
+    container_name: spicehaven
+    restart: unless-stopped
+    init: true
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PORT: "3000"
+      DATA_DIR: /data
+    ports:
+      - "${HOST_PORT:-3000}:3000"
+    volumes:
+      - spicehaven-data:/data
+    # hardening: read-only app, no extra Linux privileges
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  spicehaven-data:

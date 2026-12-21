@@ -1,0 +1,30 @@
+# Live server with automatic HTTPS (Caddy + free Let's Encrypt certificate).
+# 1. Point your domain's DNS (A record) at the server.  2. Set DOMAIN=yourdomain.co.uk in .env
+# 3. docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+services:
+  spicehaven:
+    ports: !reset []
+    expose:
+      - "3000"
+    environment:
+      TRUST_PROXY: "1"
+  caddy:
+    image: caddy:2-alpine
+    container_name: spicehaven-caddy
+    restart: unless-stopped
+    depends_on:
+      - spicehaven
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  caddy-data:
+  caddy-config:

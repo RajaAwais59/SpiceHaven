@@ -1,0 +1,17 @@
+node_modules
+data
+backups
+.env
+.env.*
+!.env.example
+.git
+.github
+tests
+tools
+docs
+scripts
+deploy
+*.md
+*.log
+Dockerfile
+docker-compose*.yml

@@ -1,0 +1,11 @@
+Copyright (c) 2026 Hafiz Awais Nadeem. All rights reserved.
+
+This repository is public so the code can be viewed. No licence is granted to copy, modify,
+distribute, sell or use this software, in whole or in part, without written permission from
+the copyright holder.
+
+For licensing enquiries contact: awaisnad2@gmail.com
+
+Third-party components keep their own licences:
+- Fonts in public/fonts are licensed under the SIL Open Font License 1.1 (see public/fonts/LICENSE-FONTS.txt).
+- npm packages listed in package.json are licensed by their authors.

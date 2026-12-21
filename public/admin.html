@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>SpiceHaven Staff Dashboard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231A120E'/%3E%3Cpath d='M33 10c4 10 14 14 14 28a15 15 0 0 1-30 0c0-7 4-11 7-14 0 5 2 8 5 9-2-9 0-17 4-23z' fill='%23F4A623'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/admin.css">
+</head>
+<body class="admin">
+<div id="login" class="login" hidden>
+  <form class="login-card" id="loginForm" novalidate>
+    <div class="logo" style="justify-content:center;margin-bottom:8px"><svg viewBox="0 0 64 64" width="44" height="44"><rect width="64" height="64" rx="18" fill="#1A120E"/><path d="M33 10c4 10 14 14 14 28a15 15 0 0 1-30 0c0-7 4-11 7-14 0 5 2 8 5 9-2-9 0-17 4-23z" fill="#F4A623"/><path d="M32 30c3 5 8 7 8 13a8 8 0 0 1-16 0c0-4 3-6 4-8 0 3 2 4 3 4-1-4 0-7 1-9z" fill="#D9381E"/></svg><span>Spice<em>Haven</em></span></div>
+    <h1 style="font-size:1.6rem;text-align:center">Staff dashboard</h1>
+    <div class="field"><label for="user">Username</label><input id="user" autocomplete="username" autocapitalize="none" spellcheck="false" value="admin" required></div>
+    <div class="field"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required></div>
+    <div id="loginMsg"></div>
+    <button class="btn btn-block" type="submit">Sign in</button>
+    <p class="muted" id="demoHint" style="font-size:.85rem;text-align:center;margin:12px 0 0" hidden>Live demo logins (password <b>spicehaven</b>):<br><b>admin</b> (owner) · <b>manager</b> · <b>kitchen</b></p>
+    <p style="text-align:center;margin:10px 0 0"><a href="index.html" class="muted" style="font-size:.85rem">&larr; Back to website</a></p>
+  </form>
+</div>
+
+<div id="app" class="adm" hidden>
+  <aside class="adm-side">
+    <a class="logo" href="index.html" target="_blank" rel="noopener"><svg viewBox="0 0 64 64" width="36" height="36"><rect width="64" height="64" rx="18" fill="#2A1D17"/><path d="M33 10c4 10 14 14 14 28a15 15 0 0 1-30 0c0-7 4-11 7-14 0 5 2 8 5 9-2-9 0-17 4-23z" fill="#F4A623"/><path d="M32 30c3 5 8 7 8 13a8 8 0 0 1-16 0c0-4 3-6 4-8 0 3 2 4 3 4-1-4 0-7 1-9z" fill="#D9381E"/></svg><span>Spice<em>Haven</em></span></a>
+    <nav id="admNav">
+      <a href="#orders" data-tab="orders">Live orders <span class="badge" id="newBadge" hidden>0</span></a>
+      <a href="#history" data-tab="history">Order history</a>
+      <a href="#menu-editor" data-tab="menu-editor">Menu</a>
+      <a href="#shop-settings" data-tab="shop-settings">Settings</a>
+      <a href="#reports" data-tab="reports">Reports</a>
+      <a href="#messages" data-tab="messages">Messages</a>
+      <a href="#staff" data-tab="staff">Staff &amp; access</a>
+      <a href="#activity" data-tab="activity">Activity log</a>
+      <a href="#account" data-tab="account">My account</a>
+    </nav>
+    <div class="adm-side-foot">
+      <div class="whoami" id="whoami"></div>
+      <label class="switch" id="pauseWrap"><input type="checkbox" id="pauseToggle"><span></span> Accepting orders</label>
+      <label class="switch"><input type="checkbox" id="soundToggle" checked><span></span> New-order sound</label>
+      <button class="btn btn-ghost btn-sm" id="logout" style="color:#fff;border-color:#ffffff33">Sign out</button>
+    </div>
+  </aside>
+  <main class="adm-main">
+    <header class="adm-top"><button class="icon-btn" id="sideBtn" aria-label="Menu">&#9776;</button><h1 id="tabTitle">Live orders</h1><span class="status-pill" id="admStatus"><i></i><span></span></span><span id="modeFlag" class="mode-flag"></span></header>
+    <div id="tab"></div>
+  </main>
+</div>
+
+<div class="modal-bg" id="admModalBg"><div class="modal" id="admModal" style="width:min(760px,100%)"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"><i>&#10003;</i><span></span></div>
+<div id="ticket" class="ticket"></div>
+
+<script src="shared/pricing.js"></script>
+<script src="shared/seed.js"></script>
+<script src="shared/photos.js"></script>
+<script src="shared/art.js"></script>
+<script src="assets/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+{ "name": "SpiceHaven Northampton", "short_name": "SpiceHaven", "start_url": "./", "display": "standalone", "background_color": "#FBF6EE", "theme_color": "#1A120E",
+  "icons": [ { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" } ] }

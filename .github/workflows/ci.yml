@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests (unit, API, security, roles, browser)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+
+  docker:
+    name: Docker image builds and becomes healthy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: docker build -t spicehaven:ci .
+      - name: Run and check health
+        run: |
+          docker run -d --name sh -p 3000:3000 --read-only --tmpfs /tmp --cap-drop ALL \
+            -e ADMIN_PASSWORD=ci-owner-password-1 -v sh-data:/data spicehaven:ci
+          for i in $(seq 1 30); do
+            [ "$(docker inspect -f '{{.State.Health.Status}}' sh)" = "healthy" ] && break
+            sleep 2
+          done
+          docker inspect -f '{{.State.Health.Status}}' sh | grep -q healthy
+          curl -fsS http://localhost:3000/api/health
+          curl -fsS http://localhost:3000/ | grep -q SpiceHaven
+          test "$(docker exec sh node -p 'process.getuid()')" = "1000"
+      - name: Logs on failure
+        if: failure()
+        run: docker logs sh
