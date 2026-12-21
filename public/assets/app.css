@@ -749,3 +749,42 @@ h1{letter-spacing:-.035em}h2{letter-spacing:-.025em}
 @media (max-width:640px){.offers{grid-template-columns:1fr}}
 .offer .code.on{border-style:solid;border-color:#4CC38A;background:rgba(76,195,138,.12)}
 .offer .code.on .ap{background:#4CC38A;color:#0E2A1C}
+
+/* ===== v2.3 hero showcase motion ===== */
+.hero-mosaic{--rx:0deg;--ry:0deg;perspective:1200px;transform-style:preserve-3d}
+.hero-mosaic{transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+/* staggered offsets use `translate` so they never fight the float animation */
+.hm0,.hm1,.hm2,.hm3{transform:none}
+.hm0{translate:0 -16px}.hm1{translate:0 20px}.hm2{translate:0 -8px}.hm3{translate:0 28px}
+.hm{animation:hmIn 1s cubic-bezier(.2,.8,.2,1) forwards,hmFloat 7s ease-in-out 1.1s infinite;will-change:transform}
+.hm1{animation-delay:.12s,2.2s}.hm2{animation-delay:.24s,3.3s}.hm3{animation-delay:.36s,4.4s}
+@keyframes hmFloat{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-10px,0)}}
+@keyframes hmIn{from{opacity:0;transform:translate3d(0,40px,0) scale(.94)}to{opacity:1;transform:none}}
+.hm{transition:box-shadow .4s}
+.hm:hover{box-shadow:0 36px 70px rgba(0,0,0,.6),0 0 0 1px rgba(244,166,35,.45)}
+/* slow ken-burns breathing on the photo */
+.hm img{animation:kb 12s ease-in-out infinite alternate}
+.hm1 img{animation-delay:-3s}.hm2 img{animation-delay:-6s}.hm3 img{animation-delay:-9s}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.035)}}
+.hm:hover img{transform:none}
+/* cross-fade between dishes */
+.hm img.hm-next{position:absolute;inset:0;width:100%;height:100%;opacity:0;transform:scale(1.06);filter:blur(6px);transition:opacity 1s ease,transform 1.2s cubic-bezier(.2,.8,.2,1),filter 1s ease;animation:none}
+.hm img.hm-next.on{opacity:1;transform:scale(1);filter:none}
+.hm img.out{opacity:0;transform:scale(.97);transition:opacity 1s ease,transform 1.2s ease;animation:none}
+.hm figcaption{transition:opacity .4s ease,transform .4s ease}
+.hm figcaption.swap{opacity:0;transform:translateY(8px)}
+/* floating promo cards drift gently, out of sync with the tiles */
+.hero2-art .fc1{animation:heroUp .8s .7s cubic-bezier(.2,.8,.2,1) both,fcFloat 6s ease-in-out 1.5s infinite}
+.hero2-art .fc3{animation:heroUp .8s .85s cubic-bezier(.2,.8,.2,1) both,fcFloat 6.5s ease-in-out 2.4s infinite reverse}
+@keyframes fcFloat{0%,100%{transform:translate3d(0,0,0) rotate(-1deg)}50%{transform:translate3d(0,-9px,0) rotate(1deg)}}
+@media (max-width:980px){.hm0,.hm1,.hm2,.hm3{translate:none}.hero-mosaic{transform:none}}
+@media (prefers-reduced-motion:reduce){.hm,.hm img,.hero2-art .fcard{animation:none!important;opacity:1}.hero-mosaic{transform:none}}
+/* card tilt + sheen */
+.cat-card,.offer,.step,.grid-items .item{--tx:0deg;--ty:0deg;transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .4s,border-color .3s}
+.cats .cat-card.tilting,.offers .offer.tilting,.steps .step.tilting,.grid-items .item.tilting{transform:perspective(900px) rotateY(var(--tx)) rotateX(var(--ty)) translateY(-6px);transition:transform .12s linear,box-shadow .4s,border-color .3s;box-shadow:0 26px 50px rgba(26,18,14,.22)}
+.cat-card::after,.offer .sheen,.grid-items .item::after{pointer-events:none}
+.cat-card::before,.grid-items .item::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;opacity:0;transition:opacity .4s;background:radial-gradient(320px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.18),transparent 60%)}
+.cat-card.tilting::before,.grid-items .item.tilting::before{opacity:1}
+.offer.tilting::after{background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(244,166,35,.28),transparent 65%);inset:0;width:auto;height:auto;right:0;top:0;border-radius:0}
+.grid-items .item{position:relative}
+.offer::before{z-index:1}

@@ -188,7 +188,7 @@
           '<ul class="hero-proof"><li>' + icon('clock') + ' Ready in ~' + esc(s.collectionMins) + ' min</li>' + (isFinite(cheapestFree) ? '<li>' + icon('bike') + ' Free delivery over \u00a3' + (cheapestFree % 1 ? cheapestFree.toFixed(2) : cheapestFree) + '</li>' : '') + '<li>' + icon(cardOn ? 'card' : 'cash') + (cardOn ? ' Card, Apple Pay or cash' : ' Pay cash on arrival') + '</li></ul>' +
         '</div>' +
         '<div class="hero2-art" aria-hidden="true"><div class="ring"></div><div class="ring r2"></div>' +
-          (ART.heroPhoto() ? '<div class="hero-mosaic">' + ['pizza-pepperoni', 'burger-smash', 'wings-peri', 'grill-tikka'].map(function (id, i) { var it = P.findItem(m, id); return it ? '<figure class="hm hm' + i + '"><img alt="" src="' + ART.imageFor(it) + '"><figcaption>' + esc(it.name.replace(/\s*\(.*\)\s*$/, '')) + '</figcaption></figure>' : ''; }).join('') + '</div>' :
+          (ART.heroPhoto() ? '<div class="hero-mosaic">' + ['pizza-pepperoni', 'burger-smash', 'wings-peri', 'grill-tikka'].map(function (id, i) { var it = P.findItem(m, id); return it ? '<figure class="hm hm' + i + '" data-id="' + esc(id) + '"><img alt="" src="' + ART.imageFor(it) + '"><figcaption>' + esc(it.name.replace(/\s*\(.*\)\s*$/, '')) + '</figcaption></figure>' : ''; }).join('') + '</div>' :
           '<img class="f f-pizza" alt="" src="' + ART.cutout('pizza', 'pepperoni') + '">' +
           '<img class="f f-burger" alt="" src="' + ART.cutout('burger3') + '">' +
           '<img class="f f-wings" alt="" src="' + ART.cutout('wings') + '">' +
@@ -674,8 +674,60 @@
     renderBasketAll();
     var v = $('#view'); v.classList.remove('route-in'); void v.offsetWidth; v.classList.add('route-in');
     reveal();
+    heroShow();
     $('#view').focus({ preventScroll: true });
   }
+
+  /* hero showcase: tiles cross-fade through signature dishes, tilt with the pointer */
+  var heroTimer = null;
+  function heroShow() {
+    clearInterval(heroTimer); heroTimer = null;
+    var box = $('.hero-mosaic'); if (!box) return;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var art = box.parentNode;
+    if (!reduce && window.matchMedia('(hover: hover)').matches) {
+      art.addEventListener('pointermove', function (e) {
+        var r = art.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+        box.style.setProperty('--rx', (-y * 6).toFixed(2) + 'deg'); box.style.setProperty('--ry', (x * 8).toFixed(2) + 'deg');
+      });
+      art.addEventListener('pointerleave', function () { box.style.setProperty('--rx', '0deg'); box.style.setProperty('--ry', '0deg'); });
+    }
+    if (reduce) return;
+    var shown = $$('.hm', box).map(function (f) { return f.getAttribute('data-id'); });
+    var pool = Store.menu.items.filter(function (it) { return it.available !== false && window.SHPhotos && SHPhotos[it.id] && it.cat !== 'drinks' && it.cat !== 'kids'; }).map(function (it) { return it.id; });
+    var slot = 0;
+    heroTimer = setInterval(function () {
+      if (document.hidden || !document.body.contains(box)) { if (!document.body.contains(box)) clearInterval(heroTimer); return; }
+      if (box.getBoundingClientRect().bottom < 0) return;
+      var free = pool.filter(function (id) { return shown.indexOf(id) < 0; }); if (!free.length) return;
+      var id = free[Math.floor(Math.random() * free.length)], it = P.findItem(Store.menu, id), fig = $$('.hm', box)[slot]; if (!it || !fig) return;
+      var img = new Image(); img.alt = ''; img.src = ART.imageFor(it);
+      img.onload = function () {
+        var old = fig.querySelector('img'), cap = fig.querySelector('figcaption');
+        img.className = 'hm-next'; fig.insertBefore(img, cap);
+        cap.classList.add('swap');
+        requestAnimationFrame(function () { requestAnimationFrame(function () { img.classList.add('on'); old.classList.add('out'); }); });
+        setTimeout(function () { cap.textContent = it.name.replace(/\s*\(.*\)\s*$/, ''); cap.classList.remove('swap'); }, 450);
+        setTimeout(function () { if (old.parentNode) old.parentNode.removeChild(old); img.className = ''; }, 1300);
+        fig.setAttribute('data-id', id);
+      };
+      shown[slot] = id; slot = (slot + 1) % shown.length;
+    }, 2600);
+  }
+
+  /* subtle 3D tilt + light sheen on cards (pointer devices only) */
+  (function () {
+    if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var SEL = '.cat-card,.offer,.step,.grid-items .item', cur = null;
+    document.addEventListener('pointermove', function (e) {
+      var c = e.target.closest && e.target.closest(SEL);
+      if (cur && cur !== c) { cur.classList.remove('tilting'); cur.style.removeProperty('--tx'); cur.style.removeProperty('--ty'); cur = null; }
+      if (!c) return; cur = c; c.classList.add('tilting');
+      var r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      c.style.setProperty('--tx', ((x - 0.5) * 7).toFixed(2) + 'deg'); c.style.setProperty('--ty', ((0.5 - y) * 6).toFixed(2) + 'deg');
+      c.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); c.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+    }, { passive: true });
+  })();
   function reveal() {
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches, h = window.innerHeight || 800;
     $$('.reveal:not(.in)').forEach(function (x) { if (reduce || x.getBoundingClientRect().top < h * 0.94) x.classList.add('in'); });

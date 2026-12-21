@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.3.0 — 2026-12-21
+
+- Hero showcase: the four dish tiles now cross-fade through signature dishes one by one (soft blur-to-sharp, caption slides in), breathe with a slow zoom, float out of sync, and tilt in 3D with the mouse.
+- Promo cards beside the hero drift gently.
+- Category, offer, "how it works" and dish cards tilt slightly toward the pointer with a soft light sheen.
+- Showcase pauses when the tab is hidden or the hero is scrolled away; all motion switches off for visitors who choose reduced motion.
+
 ## 2.2.1 — 2026-12-21
 
 - No cropped food photos anywhere: every photo now has breathing room around the dish, and every frame (hero, categories, menu, deal, story, dish window) is exactly 4:3.
