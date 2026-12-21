@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.2.1 — 2026-12-21
+
+- No cropped food photos anywhere: every photo now has breathing room around the dish, and every frame (hero, categories, menu, deal, story, dish window) is exactly 4:3.
+- Hero tiles: single-line dish names on a soft gradient (no more wrapped labels).
+- Coupon cards: clear "Apply" button that turns green "Added ✓" once the code is in the basket; whole-pound minimum spends (e.g. £15).
+- Offers grid: 4 across on desktop, 2×2 on tablet, 1 per row on mobile (no orphan card).
+- New browser tests: every photo loads and is shown uncropped on desktop and mobile (57 browser tests).
+
 ## 2.2.0 — 2026-12-21
 
 - One warm colour system across the site: all offer cards share the same dark card with a red-to-saffron accent, instead of four different loud colours.

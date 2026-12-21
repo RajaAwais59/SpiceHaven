@@ -40,6 +40,21 @@ const IGNORE = /fonts\.g|ERR_TUNNEL|ERR_NAME|ERR_CONNECTION|favicon|CORS policy|
     expect((await page.title()).includes('SpiceHaven'));
     await page.screenshot({ path: SHOTS + '/01-home.png' });
   });
+  const photoCheck = async (pg, sel) => pg.evaluate(async sel => {
+    const bad = [];
+    for (const img of document.querySelectorAll(sel)) {
+      img.loading = 'eager'; img.scrollIntoView(); if (!img.complete) await new Promise(r => { img.onload = img.onerror = r; setTimeout(r, 3000); });
+      const r = img.getBoundingClientRect(); if (!r.width) continue;
+      const box = r.width / r.height, src = img.naturalWidth / img.naturalHeight;
+      if (!img.naturalWidth) bad.push('broken ' + img.src);
+      else if (getComputedStyle(img).objectFit === 'cover' && Math.abs(box - src) > 0.04) bad.push('cropped ' + img.src.split('/').pop() + ' box ' + box.toFixed(2));
+    }
+    window.scrollTo(0, 0); return bad;
+  }, sel);
+  await step('every dish photo loads and is shown whole (4:3 frame, no cropping)', async () => {
+    const bad = await photoCheck(page, '.hm img, .cat-card img, .item .ph img, .spot-photo, .story-art img');
+    expect(!bad.length, bad.join(', '));
+  });
   await step('postcode checker rejects bad/out-of-area and accepts NN2', async () => {
     await page.click('#cookieOk');
     await page.fill('#pc-hero', 'MK1 1AA'); await page.click('#ob-hero button[type=submit]');
@@ -47,6 +62,11 @@ const IGNORE = /fonts\.g|ERR_TUNNEL|ERR_NAME|ERR_CONNECTION|favicon|CORS policy|
     await page.fill('#pc-hero', 'nn26bu'); await page.click('#ob-hero button[type=submit]');
     expect(/we deliver to NN2 6BU/.test(await page.textContent('#ob-hero .order-msg')), 'in area');
     await page.waitForFunction(() => location.hash === '#menu');
+  });
+  await step('menu photos all load whole (desktop)', async () => {
+    await page.waitForSelector('#menuList .item');
+    const bad = await photoCheck(page, '#menuList .item .ph img');
+    expect(!bad.length, bad.join(', '));
   });
   await step('menu search & filters', async () => {
     await page.fill('#msearch', 'paneer'); await page.waitForTimeout(250);
@@ -155,6 +175,13 @@ const IGNORE = /fonts\.g|ERR_TUNNEL|ERR_NAME|ERR_CONNECTION|favicon|CORS policy|
   console.log('\nMobile (390×844)');
   const m = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
   const mp = await m.newPage(); watch(mp);
+  await step('mobile: home and menu photos load whole (no cropping)', async () => {
+    await mp.goto(base + '#home'); await mp.waitForSelector('.hm img');
+    let bad = await photoCheck(mp, '.hm img, .cat-card img, .item .ph img, .spot-photo');
+    await mp.goto(base + '#menu'); await mp.waitForSelector('#menuList .item');
+    bad = bad.concat(await photoCheck(mp, '#menuList .item .ph img'));
+    expect(!bad.length, bad.join(', '));
+  });
   for (const h of ['home', 'menu', 'checkout', 'track', 'contact', 'allergens', 'about', 'offers', 'privacy', 'terms']) {
     await step('no horizontal overflow on #' + h, async () => {
       await mp.goto(base + '#' + h); await mp.waitForTimeout(250);

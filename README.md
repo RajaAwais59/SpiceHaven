@@ -128,7 +128,7 @@ Staff can also upload a photo per dish in **Menu → Edit**.
 npm ci
 npm test                      # 60 unit, API, security and access-rights tests
 npx playwright install chromium
-npm run test:e2e              # 54 browser tests incl. WCAG accessibility audit
+npm run test:e2e              # 57 browser tests incl. WCAG accessibility audit
 ```
 
 See [docs/TESTING.md](docs/TESTING.md) for what is covered.

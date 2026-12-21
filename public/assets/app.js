@@ -188,7 +188,7 @@
           '<ul class="hero-proof"><li>' + icon('clock') + ' Ready in ~' + esc(s.collectionMins) + ' min</li>' + (isFinite(cheapestFree) ? '<li>' + icon('bike') + ' Free delivery over \u00a3' + (cheapestFree % 1 ? cheapestFree.toFixed(2) : cheapestFree) + '</li>' : '') + '<li>' + icon(cardOn ? 'card' : 'cash') + (cardOn ? ' Card, Apple Pay or cash' : ' Pay cash on arrival') + '</li></ul>' +
         '</div>' +
         '<div class="hero2-art" aria-hidden="true"><div class="ring"></div><div class="ring r2"></div>' +
-          (ART.heroPhoto() ? '<div class="hero-mosaic">' + ['pizza-pepperoni', 'burger-smash', 'wings-peri', 'grill-tikka'].map(function (id, i) { var it = P.findItem(m, id); return it ? '<figure class="hm hm' + i + '"><img alt="" src="' + ART.imageFor(it) + '"><figcaption>' + esc(it.name) + '</figcaption></figure>' : ''; }).join('') + '</div>' :
+          (ART.heroPhoto() ? '<div class="hero-mosaic">' + ['pizza-pepperoni', 'burger-smash', 'wings-peri', 'grill-tikka'].map(function (id, i) { var it = P.findItem(m, id); return it ? '<figure class="hm hm' + i + '"><img alt="" src="' + ART.imageFor(it) + '"><figcaption>' + esc(it.name.replace(/\s*\(.*\)\s*$/, '')) + '</figcaption></figure>' : ''; }).join('') + '</div>' :
           '<img class="f f-pizza" alt="" src="' + ART.cutout('pizza', 'pepperoni') + '">' +
           '<img class="f f-burger" alt="" src="' + ART.cutout('burger3') + '">' +
           '<img class="f f-wings" alt="" src="' + ART.cutout('wings') + '">' +
@@ -234,7 +234,7 @@
     var s = Store.settings, cards = [];
     if (s.autoOffer && s.autoOffer.active) cards.push('<div class="offer"><div><span class="eyebrow">Automatic</span><h3>' + esc(s.autoOffer.label) + '</h3><p>Applied at checkout, no code needed.</p></div><a class="btn btn-light btn-sm" style="align-self:flex-start" href="#menu">Order now</a></div>');
     (s.promos || []).filter(function (p) { return p.active !== false; }).forEach(function (p) {
-      cards.push('<div class="offer"><div><span class="eyebrow">Promo code</span><h3>' + esc(p.label) + '</h3><p>' + (p.minSubtotal ? 'Min. spend ' + money(p.minSubtotal) + '. ' : '') + (p.firstOrderOnly ? 'First order only. ' : '') + (p.mode ? 'Valid on ' + p.mode + '. ' : '') + 'One code per order.</p></div><button class="code" data-code="' + esc(p.code) + '">' + esc(p.code) + ' <small>tap to apply</small></button></div>');
+      cards.push('<div class="offer"><div><span class="eyebrow">Promo code</span><h3>' + esc(p.label) + '</h3><p>' + (p.minSubtotal ? 'Min. spend ' + money(p.minSubtotal).replace(/\.00$/, '') + '. ' : '') + (p.firstOrderOnly ? 'First order only. ' : '') + (p.mode ? 'Valid on ' + p.mode + '. ' : '') + 'One code per order.</p></div><button class="code' + (Cart.s.promo === p.code ? ' on' : '') + '" data-code="' + esc(p.code) + '" aria-label="Apply code ' + esc(p.code) + '"><span class="c">' + esc(p.code) + '</span><span class="ap">' + (Cart.s.promo === p.code ? 'Added \u2713' : 'Apply') + '</span></button></div>');
     });
     return '<div class="offers reveal">' + cards.slice(0, 6).join('') + '</div>';
   }
@@ -723,7 +723,7 @@
     if (t.matches('[data-jump]')) { e.preventDefault(); jumpTo(t.getAttribute('data-jump')); return; }
     if (t.matches('[data-cat]')) { pendingJump = t.getAttribute('data-cat'); if (currentRoute() === 'menu') { e.preventDefault(); jumpTo(pendingJump); pendingJump = null; } return; }
     if (t.matches('[data-scroll]')) { pendingJump = t.getAttribute('data-scroll'); if (currentRoute() === 'home') { e.preventDefault(); var el = document.getElementById(pendingJump); pendingJump = null; if (el) el.scrollIntoView({ behavior: 'smooth' }); } return; }
-    if (t.matches('[data-code]')) { Cart.s.promo = t.getAttribute('data-code'); Cart.save(); toast('Code ' + Cart.s.promo + ' added to your basket'); return; }
+    if (t.matches('[data-code]')) { Cart.s.promo = t.getAttribute('data-code'); Cart.save(); $$('.offer .code').forEach(function (b) { var on = b === t; b.classList.toggle('on', on); var ap = b.querySelector('.ap'); if (ap) ap.textContent = on ? 'Added \u2713' : 'Apply'; }); toast('Code ' + Cart.s.promo + ' added to your basket'); return; }
     if (t.matches('[data-filter]')) { var f = t.getAttribute('data-filter'); menuFilter[f] = !menuFilter[f]; t.setAttribute('aria-pressed', menuFilter[f]); renderMenuList(); return; }
     if (t.matches('#clearFilters')) { menuFilter = { q: '', veg: false, halal: false, spicy: false, popular: false }; route(); return; }
     if (t.matches('[data-track]')) { e.preventDefault(); showOrder($('#trackEl'), t.getAttribute('data-track'), t.getAttribute('data-token'), null, false); return; }
