@@ -24,7 +24,7 @@
     "express": "^4.21.2"
   },
   "optionalDependencies": {
-    "nodemailer": "^6.9.16"
+    "nodemailer": "^11.2.0"
   },
   "devDependencies": {
     "axe-core": "^4.14.1",
